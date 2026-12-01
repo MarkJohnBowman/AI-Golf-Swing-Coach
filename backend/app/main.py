@@ -6,7 +6,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 
 from app.club_path import MODEL_PATH, find_club_path
-from app.over_the_top import downswing_gap, swing_result
+from app.over_the_top import downswing_gap, split_swing, swing_result
 
 app = FastAPI(title="AI Golf Swing Coach")
 
@@ -109,8 +109,9 @@ def get_over_the_top(filename: str) -> dict:
     if not json_path.is_file():
         raise HTTPException(status_code=404, detail="Club path not ready yet")
     path = json.loads(json_path.read_text())
+    parts = split_swing(path)
     gap = downswing_gap(path)
-    return {"gap": gap, "result": swing_result(gap)}
+    return {"gap": gap, "result": swing_result(gap), "parts": parts}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -257,6 +258,7 @@ def videos_page() -> str:
           const swingResult = document.getElementById("swing-result");
           let clubPath = [];
           let topIndex = 0;
+          let impactIndex = 0;
 
           async function loadSwings() {
             const response = await fetch("/api/videos");
@@ -290,19 +292,22 @@ def videos_page() -> str:
             const response = await fetch("/api/videos/" + name + "/path");
             if (response.ok) {
               clubPath = await response.json();
-              topIndex = findTop(clubPath);
             } else {
               pathStatus.textContent = "Club path not ready yet";
             }
           }
 
-         async function loadResult(name) {
+          async function loadResult(name) {
             swingResult.textContent = "";
             const response = await fetch("/api/videos/" + name + "/over-the-top");
             if (!response.ok) {
               return;
             }
             const data = await response.json();
+            if (data.parts !== null) {
+              topIndex = data.parts.downswing_start;
+              impactIndex = data.parts.impact;
+            }
             if (data.gap === null) {
               swingResult.textContent = data.result;
               return;
@@ -314,18 +319,6 @@ def videos_page() -> str:
             }
             swingResult.textContent =
               data.result + " (" + Math.abs(data.gap) + "% " + direction + " the backswing)";
-          }
-
-          function findTop(path) {
-            // The top of the backswing is where the club head is highest.
-            // y counts down from the top of the video, so the highest point has the smallest y.
-            let top = 0;
-            for (let i = 0; i < path.length; i++) {
-              if (path[i].y < path[top].y) {
-                top = i;
-              }
-            }
-            return top;
           }
 
           function drawLine(ctx, scale, start, end, colour) {
@@ -353,10 +346,12 @@ def videos_page() -> str:
               const scale = canvas.width / player.videoWidth;
 
               ctx.lineWidth = 3;
-              // Backswing in blue, from the start to the top
+              // Backswing in blue, up to where the downswing starts
               drawLine(ctx, scale, 0, topIndex, "#5ab4f2");
-              // Downswing in green, from the top to the end
-              drawLine(ctx, scale, topIndex, clubPath.length - 1, "#c4f25a");
+              // Downswing in green, from the start of the downswing to impact
+              drawLine(ctx, scale, topIndex, impactIndex, "#c4f25a");
+              // Follow-through in orange, after impact
+              drawLine(ctx, scale, impactIndex, clubPath.length - 1, "#f5a742");
             }
 
             requestAnimationFrame(drawPath);

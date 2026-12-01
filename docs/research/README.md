@@ -400,3 +400,24 @@ Possible fixes:
 
 - Label driver frames with a box around the whole head and add them to the training
 - Ignore points that jump too far from the points either side, since the club head can't move that far in one frame
+
+### Fixing the Start of the Downswing - 1 December 2026
+
+The downswing used to start at the club head's highest point. After that point the club keeps going, dropping behind my head before it comes down, so that part was being measured as downswing. It sat on the inside of the backswing and cancelled out the real downswing.
+
+Now the code finds impact first (the first time the club comes back down to the ball), then looks for the top only before impact, then walks back from impact to find where the club starts coming down. Only the real downswing is compared with the backswing. This also fixes the left-handed swing, where the finish was higher than the top.
+
+The colours now come from the same split: blue for the backswing, green for the downswing and orange for the follow-through. The follow-through was also green before, which made it look like the downswing came in on the inside when it was really the follow-through.
+
+New results:
+
+- **IMG_9120** - Neutral (3.8%)
+- **IMG_9121** - Over the top (9.3%)
+- **IMG_9123** - Over the top (8.2%)
+- **IMG_9124** - Neutral (3.4%)
+- **IMG_9146** - Over the top (7.0%)
+- **IMG_9148** - Over the top (21.1%)
+
+The green now starts a little late, because the body and hands start the downswing before the club head turns down. The Kinect can find the start of the downswing from the hands.
+
+The ±5% cut-off points were set using the old numbers, which were wrong. With the fix my swings measure between 3.4% and 9.3%, so the cut-off points need checking again on more swings.
