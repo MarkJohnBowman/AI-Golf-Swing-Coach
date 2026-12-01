@@ -377,3 +377,26 @@ Checked each swing on the results page by comparing the result under the video w
 - **IMG_9120** - Over the top (21.7% above), but this is wrong because the club goes off the left of the screen at the top.
 
 When the top of the backswing is in shot, the result matches what can be seen on the video. None of my swings came over the top, so the over the top result hasn't been seen on a real swing yet. A swing that does come over the top is needed to check that part.
+
+### Left-Handed Swing - 1 December 2026
+
+Swung left-handed with my right-handed clubs, so the swing is mirrored and the club head is upside down.
+
+- **Club path** - followed the club correctly, even though the model was never trained on a swing like this
+- **Colours** - stayed blue for almost the whole swing
+- **Result** - (what it showed under the video), but this can't be trusted
+
+On this swing the club head went higher at the finish than at the top of the backswing. The code takes the highest point as the top of the backswing, so it split the swing at the finish. Using the highest point only works when the top of the backswing is the highest the club goes. Getting the top of the backswing from the Kinect, or only looking for it before the club comes back down past the ball, would fix this.
+
+### Driver Swing - 1 December 2026
+
+- **Club path** - mostly followed the club
+- **Spike** - the path jumped for a moment as the club crossed my body
+- **Result** - (what it showed under the video)
+
+A driver head is much longer from front to back than an iron head. As the club turns, the model seems to jump from boxing the face to boxing the back of the head, so the centre of the box moves and makes a spike. The model was trained on iron heads, so it hasn't learned where a driver head starts and ends.
+
+Possible fixes:
+
+- Label driver frames with a box around the whole head and add them to the training
+- Ignore points that jump too far from the points either side, since the club head can't move that far in one frame
