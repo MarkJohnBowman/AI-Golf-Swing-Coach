@@ -268,3 +268,70 @@ plan as they change often.
 - Start the drill library for the AI coach on days I'm not coding.
 - Kinect capture (Epic 2) when the adapter arrives.
 - Finding the club path could be made faster later, for example by only checking the frames during the swing.
+
+## 25 November 2026
+
+### What I did
+
+- Met Damien and showed the club tracking, the trained YOLO model and the club path in the web app.
+- He asked what information I could get from the club path, and I said whether the swing comes over the top.
+- He asked me to test a left-handed swing and a driver.
+- Planned Epic 8 around measuring over the top, starting with colouring the backswing and downswing differently.
+- The Kinect adapter was waiting when I got home.
+
+## 26 November 2026
+
+### What I did
+
+- Changed Epic 8 to over the top detection instead of swing phases and tempo, after talking to Damien.
+- 8.1 - Coloured the backswing blue and the downswing green on the results page. The colour changed at the club head's highest point.
+- Noticed the colour changed too early, because the club keeps going behind my body after its highest point. Left it for now, since the Kinect should give the real top.
+- 8.2 - Measured how far the downswing comes down above or below the backswing. Each downswing point is compared with the backswing point at the same height, and the average sideways gap is turned into a percentage of the swing height, so camera distance doesn't matter.
+- It works out which side the ball is on, so left-handed swings are mirrored automatically.
+
+### Problems
+
+- On IMG_9120 the club went off the left of the screen at the top, so the top wasn't found and the number was wrong.
+
+## 27 November 2026
+
+### What I did
+
+- 8.3 - Looked for published cut-off points for over the top. Couldn't find any in the same units, because launch monitors like TrackMan measure club path at impact in degrees. Set my own starting cut-off points from my swings: below -5% shallow, -5% to +5% neutral, above +5% over the top.
+- 8.4 - Each swing is now sorted into shallow, neutral or over the top, and the result is shown under the video.
+- Learned the measurement can be given to the LLM as a fault and how bad it is, but it can't say for certain the ball will slice, because that also depends on the clubface.
+
+### Problems
+
+- Typo in an import (swing_reult) made Ruff fail.
+- Two headings called References in the research doc failed the docs check.
+
+## 28 November 2026
+
+### What I did
+
+- 8.5 - Checked the results on my swings against the coloured club path.
+
+## 1 December 2026
+
+### What I did
+
+- 8.6 and 8.7 - Recorded a left-handed swing with my right-handed clubs and a driver swing, as Damien asked.
+- The left-handed path followed the club, but the finish was higher than the top of the backswing, so the swing was split in the wrong place.
+- The driver mostly worked, but the path spiked as the club turned, because the model jumps between the face and the back of the driver head. The model was only trained on irons.
+- Noticed the numbers didn't match what I could see, so looked at the data point by point.
+- Found the downswing was being started at the highest point, which included the club dropping behind my head. That part sat on the inside and cancelled out the real downswing.
+- Fixed it by finding impact first, finding the top only before impact, and then walking back from impact to find where the downswing starts. This also fixed the left-handed high finish.
+- Coloured the follow-through orange. Before, it was green like the downswing, which made it look like the downswing came in on the inside.
+- Made a script that prints the time of the top, the start of the downswing and impact for each swing, so I can check them on the video.
+- With the fix, my swings measure between 3.4% and 9.3%, and some now come out as over the top.
+
+### Problems
+
+- The green now starts a little late, because the body and hands start the downswing before the club head turns down.
+
+### Next
+
+- Show Damien the results tomorrow.
+- Check the cut-off points again with the new numbers.
+- Epic 2 (Kinect), which should give the real top of the backswing and start of the downswing from the hands.
